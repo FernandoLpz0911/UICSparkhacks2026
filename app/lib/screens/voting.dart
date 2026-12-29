@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:app/game_rules.dart';
+import 'package:app/screens/tie_break.dart';
 
 class VotePage extends StatefulWidget {
   const VotePage({super.key});
@@ -17,6 +19,51 @@ class _VotePageState extends State<VotePage> {
     'Sophie',
     'Liam',
   ];
+
+  // Votes cast so far, one entry per tap. Pass-and-play for now.
+  final List<String> _votes = [];
+
+  int _votesFor(String name) => _votes.where((v) => v == name).length;
+
+  Future<void> _lockInVotes() async {
+    final leaders = topVoted(_votes);
+
+    String? eliminated;
+    String message;
+    if (leaders.isEmpty) {
+      message = 'No votes were cast. Nobody goes out.';
+    } else if (leaders.length == 1) {
+      eliminated = leaders.single;
+      message = '$eliminated gets voted out.';
+    } else {
+      // A tie: break it with the reaction minigame before deciding.
+      eliminated = await Navigator.of(context).push<String?>(
+        MaterialPageRoute(
+          builder: (_) => TieBreakGame(tiedPlayers: leaders),
+        ),
+      );
+      message = eliminated == null
+          ? 'Still tied after the tie-break. Nobody goes out.'
+          : '$eliminated lost the tie-break and gets voted out.';
+    }
+
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Result'),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+
+    setState(() => _votes.clear());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -115,6 +162,35 @@ class _VotePageState extends State<VotePage> {
               ),
             ),
           ),
+
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: GestureDetector(
+              onTap: _lockInVotes,
+              child: Container(
+                width: double.infinity,
+                height: 60,
+                decoration: BoxDecoration(
+                  color: const Color.fromARGB(255, 227, 196, 57),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Colors.black, width: 3),
+                  boxShadow: const [
+                    BoxShadow(color: Colors.black, offset: Offset(5, 3)),
+                  ],
+                ),
+                child: const Center(
+                  child: Text(
+                    "Lock in votes",
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -122,11 +198,9 @@ class _VotePageState extends State<VotePage> {
 
   // --- UPDATED: LIST ITEM IS NOW A BUTTON ---
   Widget playerButton(String name) {
+    final count = _votesFor(name);
     return GestureDetector(
-      onTap: () {
-        // This is where you handle the click!
-        print("Voted for $name");
-      },
+      onTap: () => setState(() => _votes.add(name)),
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 8),
         padding: const EdgeInsets.all(16),
@@ -164,8 +238,26 @@ class _VotePageState extends State<VotePage> {
                 color: Colors.black
               ),
             ),
-            const Spacer(), // Pushes arrow to the right
-            const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.black),
+            const Spacer(), // Pushes the tally to the right
+            if (count > 0)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.deepOrange,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Colors.black, width: 2),
+                ),
+                child: Text(
+                  '$count',
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black,
+                  ),
+                ),
+              )
+            else
+              const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.black),
           ],
         ),
       ),

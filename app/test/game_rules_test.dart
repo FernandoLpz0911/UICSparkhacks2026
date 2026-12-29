@@ -42,4 +42,34 @@ void main() {
       expect(winner(crewmatesAlive: 2, impostorAlive: true), isNull);
     });
   });
+
+  group('topVoted', () {
+    test('one name when there is a clear leader', () {
+      expect(topVoted(['a', 'b', 'b', 'c']), ['b']);
+    });
+
+    test('every tied leader when the top is level', () {
+      final tied = topVoted(['a', 'b', 'b', 'a', 'c']);
+      expect(tied.toSet(), {'a', 'b'});
+      expect(tied.length, 2);
+    });
+
+    test('empty when nobody voted', () {
+      expect(topVoted([]), isEmpty);
+    });
+  });
+
+  group('slowestReaction', () {
+    test('the slowest tap is voted out', () {
+      expect(slowestReaction({'a': 300, 'b': 450, 'c': 280}), 'b');
+    });
+
+    test('nobody goes out when the slowest time is shared', () {
+      expect(slowestReaction({'a': 500, 'b': 500}), isNull);
+    });
+
+    test('nobody goes out with no reactions', () {
+      expect(slowestReaction({}), isNull);
+    });
+  });
 }
