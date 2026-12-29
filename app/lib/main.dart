@@ -7,7 +7,7 @@ import 'package:app/screens/branch_announcement.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
-import 'package:app/screens/voting.dart';
+import 'package:app/screens/tutorial.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,36 +33,6 @@ class MyApp extends StatelessWidget {
     );
   }
 }
-// class MyApp extends StatelessWidget {
-//   const MyApp({super.key});
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return const MaterialApp(
-//       debugShowCheckedModeBanner: false,  
-//       //Calls VotePage and prints the contents of VotePage
-//       home: VotePage(),
-//     );
-//   }
-// }
-// class MyvotePage extends StatelessWidget {
-//   const MyvotePage({super.key});
-
-//   // This widget is the root of your application.
-//   @override
-//   Widget build(BuildContext context) {
-//     return MaterialApp(
-//       debugShowCheckedModeBanner: false,
-//       title: 'SparkHacks 2026',
-//       theme: ThemeData(
-//         fontFamily: 'Winkle',
-//         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-//         useMaterial3: true,
-//       ),
-//       home: const HomePage(),
-//     );
-//   }
-// }
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -80,7 +50,7 @@ class HomePage extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Image.asset('assets/titlescreen.gif'), // Ensure this path is in pubspec.yaml
+            Image.asset('assets/titlescreen.gif'),
             const SizedBox(height: 20),
             
             // Star Container
@@ -122,7 +92,10 @@ class HomePage extends StatelessWidget {
 
             // How to Play Button
             GestureDetector(
-              onTap: () => print("How to play clicked"),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const TutorialPage(title: 'How to play')),
+              ),
               child: Container(
                 width: 350,
                 height: 70,
@@ -157,9 +130,9 @@ class HomePage extends StatelessWidget {
               ),
             ),
             NavigateButton(label: "Lobby", destination: Lobby(title: "Lobby")),
-            NavigateButton(label: "LoadingScreenTest", destination: BigOrangeCircle()),
-            NavigateButton(label: "RandomGenreTest", destination: Announcement()),
-            NavigateButton(label: "RealGenre", destination: GenreReal())
+            NavigateButton(label: "Loading screen", destination: BigOrangeCircle()),
+            NavigateButton(label: "Picking a genre", destination: Announcement()),
+            NavigateButton(label: "Your genre", destination: GenreReal())
           ],
         ),
       ),
