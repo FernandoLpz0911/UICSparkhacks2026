@@ -1,5 +1,6 @@
 import 'dart:async'; 
 import 'package:flutter/material.dart'; 
+import 'package:app/screens/timeout.dart';
 import 'package:app/screens/waiting.dart';
  
 class WriteStory extends StatefulWidget { 

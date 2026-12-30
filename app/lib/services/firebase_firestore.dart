@@ -1,4 +1,5 @@
 // Database calls are here
+import 'package:app/game_rules.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class FirestoreService {
@@ -138,13 +139,7 @@ Future<void> assignRolesAndGenres({
       .collection('Players');
   final snapshot = await playersRef.get();
   final players = snapshot.docs;
-  if (players.length < 3) {
-    throw Exception('Not enough players');
-  }
-
-  // Pick random impostor
-  players.shuffle();
-  final impostorId = players.first.id;
+  final impostorId = pickImpostor([for (final player in players) player.id]);
   for (var player in players) {
     final isImpostor = player.id == impostorId;
     await playersRef.doc(player.id).update({
@@ -210,15 +205,7 @@ Future<String?> tallyVotes(int lobbyCode) async {
       .doc(lobbyCode.toString())
       .collection('Votes')
       .get();
-  final Map<String, int> voteCount = {};
-  for (var doc in snapshot.docs) {
-    final votedFor = doc['votedFor'];
-    voteCount[votedFor] = (voteCount[votedFor] ?? 0) + 1;
-  }
-  if (voteCount.isEmpty) return null;
-  return voteCount.entries
-      .reduce((a, b) => a.value > b.value ? a : b)
-      .key;
+  return mostVoted([for (final doc in snapshot.docs) doc['votedFor'] as String]);
 }
 
 //Crewmates win if no impostor is alive
@@ -233,14 +220,11 @@ Future<String?> checkWinCondition(int lobbyCode) async {
   final alivePlayers = playersSnapshot.docs
       .where((p) => p['isAlive'] == true)
       .toList();
-  final aliveImpostors = alivePlayers.where((p) => p['role'] == 'impostor').toList();
-  if (aliveImpostors.isEmpty) {
-    return 'crewmate';
-  }
-  if (alivePlayers.length == 2 && aliveImpostors.length == 1) {
-    return 'impostor';
-  }
-  return null; // game continues
+  final crewmates = alivePlayers.where((p) => p['role'] != 'impostor').length;
+  return winner(
+    crewmatesAlive: crewmates,
+    impostorAlive: crewmates < alivePlayers.length,
+  );
 }
 
 //Prepares for next round
