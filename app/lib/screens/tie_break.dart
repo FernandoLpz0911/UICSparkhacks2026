@@ -34,7 +34,7 @@ class _TieBreakGameState extends State<TieBreakGame> {
   Timer? _armTimer;
   int _index = 0;
   _Phase _phase = _Phase.ready;
-  bool _jumped = false;
+  String? _tappedEarly;
   String? _eliminated;
 
   String get _current => widget.tiedPlayers[_index];
@@ -42,7 +42,7 @@ class _TieBreakGameState extends State<TieBreakGame> {
   void _onReady() {
     setState(() {
       _phase = _Phase.arming;
-      _jumped = false;
+      _tappedEarly = null;
     });
     final delay = 800 + _rng.nextInt(2500); // 0.8s to 3.3s
     _armTimer = Timer(Duration(milliseconds: delay), () {
@@ -57,7 +57,7 @@ class _TieBreakGameState extends State<TieBreakGame> {
   void _onTapArena() {
     if (_phase == _Phase.arming) {
       _armTimer?.cancel();
-      _jumped = true;
+      _tappedEarly = _current;
       _record(_jumpPenaltyMs);
     } else if (_phase == _Phase.go) {
       _stopwatch.stop();
@@ -90,23 +90,28 @@ class _TieBreakGameState extends State<TieBreakGame> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: _phase == _Phase.go ? Colors.green : _background,
-      appBar: AppBar(
-        backgroundColor: _background,
-        elevation: 0.0,
-        centerTitle: true,
-        title: const Text(
-          'Tie-break',
-          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+    // Leaving early would let a tied player skip being voted out.
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
+        backgroundColor: _phase == _Phase.go ? Colors.green : _background,
+        appBar: AppBar(
+          backgroundColor: _background,
+          elevation: 0.0,
+          centerTitle: true,
+          automaticallyImplyLeading: false,
+          title: const Text(
+            'Tie-break',
+            style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+          ),
         ),
-      ),
-      body: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: (_phase == _Phase.arming || _phase == _Phase.go)
-            ? _onTapArena
-            : null,
-        child: Center(child: _bodyForPhase()),
+        body: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: (_phase == _Phase.arming || _phase == _Phase.go)
+              ? _onTapArena
+              : null,
+          child: Center(child: _bodyForPhase()),
+        ),
       ),
     );
   }
@@ -138,7 +143,7 @@ class _TieBreakGameState extends State<TieBreakGame> {
         return _panel(
           lines: out == null
               ? ['Still a tie.', 'Nobody goes out.']
-              : ['$out was too slow', 'and gets voted out.'],
+              : ['$out lost the tie-break', 'and gets voted out.'],
           highlight: out,
           button: _bigButton(
             'Done',
@@ -188,12 +193,12 @@ class _TieBreakGameState extends State<TieBreakGame> {
               ],
             ),
           ),
-          if (_jumped && _phase == _Phase.ready)
-            const Padding(
-              padding: EdgeInsets.only(top: 12),
+          if (_tappedEarly != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
               child: Text(
-                'Too early last time!',
-                style: TextStyle(fontWeight: FontWeight.bold),
+                '$_tappedEarly tapped too early.',
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
           if (button != null) ...[
