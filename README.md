@@ -10,7 +10,7 @@ We made this at SparkHacks 2026 for the Narrative Storytelling track. The team w
 
 ## Where it stands
 
-The game cannot be played from start to finish yet. The app opens and you can look at the lobby, the tutorial, the loading screen and the genre screens. The writing, waiting and voting screens are built too, but nothing opens them yet.
+The game cannot be played from start to finish yet. The app opens and you can look at the lobby, the tutorial, the loading screen, the genre screens and the voting screen. A tied vote opens a reaction game, and the slowest player is voted out unless that is a tie too. The writing and waiting screens are built too, but nothing opens them yet.
 
 The Firebase code for lobbies, roles, votes and rounds is written, and so is the Gemini code, but the screens still show sample names instead of real players.
 

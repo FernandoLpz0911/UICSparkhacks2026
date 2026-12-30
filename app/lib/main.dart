@@ -8,6 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'package:app/screens/tutorial.dart';
+import 'package:app/screens/voting.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -132,7 +133,8 @@ class HomePage extends StatelessWidget {
             NavigateButton(label: "Lobby", destination: Lobby(title: "Lobby")),
             NavigateButton(label: "Loading screen", destination: BigOrangeCircle()),
             NavigateButton(label: "Picking a genre", destination: Announcement()),
-            NavigateButton(label: "Your genre", destination: GenreReal())
+            NavigateButton(label: "Your genre", destination: GenreReal()),
+            NavigateButton(label: "Vote", destination: const VotePage())
           ],
         ),
       ),
